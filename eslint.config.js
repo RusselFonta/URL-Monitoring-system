@@ -1,26 +1,34 @@
-import js from '@eslint/js';
+import eslint from "@eslint/js";
+import prettier from "eslint-config-prettier";
+import globals from "globals";
 
 export default [
-    js.configs.recommended,
-    {
-        files: ['**/*.js'],
-        languageOptions: {
-            ecmaVersion: 'latest',
-            sourceType: 'module',
-            globals: {
-                console: 'readonly',
-                process: 'readonly',
-            },
-        },
-        rules: {
-            'no-unused-vars': 'warn',
-            'no-console': 'off',
-        },
+  eslint.configs.recommended,
+  prettier,
+
+  {
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+        ...globals.es2021,
+      },
     },
-    {
-        ignores: [
-            'node_modules/**',
-            'coverage/**',
-        ],
+  },
+  {
+    rules: {
+      "no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+        },
+      ],
+      "no-console": ["warn", { allow: ["warn", "error", "log"] }],
     },
+  },
+  {
+    ignores: ["node_modules/**", "coverage/**", "dist/**"],
+  },
 ];
