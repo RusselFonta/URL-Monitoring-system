@@ -1,12 +1,7 @@
-import "dotenv/config";
 import app from "./app.js";
-import { Pool } from "pg";
+import pool from './config/database.js'
 
 const PORT = process.env.PORT || 3000;
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
 
 const startServer = async () => {
   try {
@@ -22,6 +17,8 @@ const startServer = async () => {
     });
   } catch (error) {
     console.error(`An error occured during the connection process: ${error}`);
+    process.exitCode = 1;
+    await pool.end()
   }
 };
 
