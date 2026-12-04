@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 const createMonitorSchema = z.object({
@@ -13,9 +12,9 @@ const createMonitorSchema = z.object({
       }
     ),
 
-  interval_seconds: z.number().int().min(10).max(3600),
+  interval_seconds: z.number().int().min(10).max(3600).default(60),
 
-  expected_status: z.number().int().min(100).max(599),
+  expected_status: z.number().int().min(100).max(599).default(200),
 });
 
 export default createMonitorSchema;

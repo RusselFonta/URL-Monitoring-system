@@ -16,7 +16,7 @@ const startServer = async () => {
       console.log(`The Server is running on http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error(`An error occured during the connection process: ${error}`);
+    console.error(`An error occured during the connection process:`, error.message);
     process.exitCode = 1;
     await pool.end()
   }
