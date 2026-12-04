@@ -1,4 +1,5 @@
 import createMonitorSchema from "../utils/monitorValidation.js"
+import updateMonitorSchema from "../utils/updateMonitorValidation.js"
 import pool from "../config/database.js"
 
 const createMonitor = async (req, res) => {
@@ -69,4 +70,59 @@ const getMonitors = async (req, res) => {
     
 }
 
-export { createMonitor, getMonitors};
+
+const updateMonitor = async (req, res) => {
+    const {id} = req.params
+    const result = updateMonitorSchema.safeParse(req.body);
+
+    if(!result.success){
+        return res.status(400).json({
+            success: false,
+            message: "Invalide input"
+        });
+    }
+
+    const valid = result.data
+    const fields = Object.keys(valid)
+    const setClause = fields.map((field, index) =>{
+        return`${field} = $${index + 1}`
+    }).join(", ")
+
+    const values = [...Object.values(valid), Number(id)]
+    const query = `UPDATE monitors SET ${setClause} WHERE id = $${values.length} RETURNING *`
+
+    try {
+        const query_result = await pool.query(query, values);
+        const data = query_result.rows[0]
+
+        if(query_result.rowCount === 0){
+            return res.status(404).json({
+                success: false,
+                message: "404 Not Found"
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Monitor updated successfully",
+            data: {
+                id: data.id,
+                name: data.name,
+                url: data.url,
+                interval_seconds: data.interval_seconds,
+                expected_status: data.expected_status,
+                is_active: data.is_active,
+             }
+        })
+         
+    }catch(err){
+        console.error("An error occured during the updating process", err);
+        return res.status(500).json({
+            success: false,
+            message: "An internal error occured in the system "
+        })
+    }
+
+}
+
+export { createMonitor, getMonitors, updateMonitor};
