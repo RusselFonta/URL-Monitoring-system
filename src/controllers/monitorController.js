@@ -72,10 +72,19 @@ const getMonitors = async (req, res) => {
 
 
 const updateMonitor = async (req, res) => {
+
     const {id} = req.params
+    const MonitorID = Number(id)
+    if(MonitorID <= 0 ||!Number.isInteger(MonitorID)){
+        return res.status(400).json({
+            success: false,
+            message: "The id enter must be an integer and greater than zero"
+        })
+    }
+
     const result = updateMonitorSchema.safeParse(req.body);
 
-    if(!result.success){
+    if(!result.success ){
         return res.status(400).json({
             success: false,
             message: "Invalide input"
@@ -88,7 +97,8 @@ const updateMonitor = async (req, res) => {
         return`${field} = $${index + 1}`
     }).join(", ")
 
-    const values = [...Object.values(valid), Number(id)]
+    const values = [...Object.values(valid), MonitorID]
+
     const query = `UPDATE monitors SET ${setClause} WHERE id = $${values.length} RETURNING *`
 
     try {
@@ -119,10 +129,45 @@ const updateMonitor = async (req, res) => {
         console.error("An error occured during the updating process", err);
         return res.status(500).json({
             success: false,
-            message: "An internal error occured in the system "
+            message: "An internal error occured in the system ",
         })
     }
 
 }
 
-export { createMonitor, getMonitors, updateMonitor};
+const deleteMonitor = async (req, res) => {
+    const {id} = req.params
+    const MonitorID = Number(id);
+    const query = "DELETE FROM monitors WHERE id = $1 RETURNING *";
+
+    if(MonitorID <= 0 || !Number.isInteger(MonitorID)){
+        return res.status(400).json({
+            success: false,
+            message:  "The id enter must be an integer and greater than zero"
+        })
+    }
+
+
+    try {
+        const query_result= await pool.query(query, [MonitorID])
+
+        if(query_result.rows.length === 0){
+            return res.status(404).json({
+            status: "failed",
+            message: "400 ID Of Monitory URL Not Found"
+        })
+    }
+
+    return res.status(204).send()
+
+}catch(err){
+    console.error("An error occured during the deletion proces", err)
+    return res.status(500).json({
+        status: "failed",
+        success: false,
+        message: "An error occuredd during the deletion process"
+    })
+}
+}
+
+export { createMonitor, getMonitors, updateMonitor, deleteMonitor};
