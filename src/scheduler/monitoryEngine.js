@@ -35,7 +35,7 @@ export const monitorEngine = async () => {
         }
 
         }catch(err){
-            const errorMessage = err.message
+            const errorMessage = err.name === "AbortError" ? "Request timed out" : err.message;
             console.error("An error occured during the Monitoring process", err)
             return {
                 monitor_id: monitor.id,
@@ -51,7 +51,21 @@ export const monitorEngine = async () => {
 
     })
 
-    await Promise.allSettled(extraction) 
+   const result = await Promise.allSettled(extraction) 
+
+    const insertQuery = "INSERT INTO checks (monitor_id, ok, status_code, latency_ms, error) VALUES ($1, $2, $3,$4, $5) "
+
+    for (const items of result) {
+        if(items.status === "fulfilled"){
+            const record = items.value
+            const values = [record.monitor_id, record.ok, record.status_code, record.latency_ms, record.error]
+
+           await pool.query(insertQuery, values)
+
+        }else{
+            console.log("Unexpected monitoring failure:", items.reason)
+        }
+    }
 
     }catch(err){
         console.error("An error occurred during the Monitoring process",err)
